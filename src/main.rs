@@ -16,9 +16,11 @@ fn main() -> Result<()> {
     let ground_mat = Arc::new(Material::Lambertian(Lambertian::new(Color::new(
         0.25, 0.5, 0.25,
     ))));
-    scene.add_shape(Arc::new(Sphere::new(
-        Vec3::new(0.0, 0.0, -5000.0),
-        5000.0,
+
+    scene.add_shape(Arc::new(Quad::new(
+        Vec3::new(-5000.0, -5000.0, 0.0),
+        Vec3::new(10000.0, 0.0, 0.0),
+        Vec3::new(0.0, 10000.0, 0.0),
         ground_mat,
     )));
 
@@ -46,12 +48,12 @@ fn main() -> Result<()> {
 
     // Cube
     scene.add_shape(Arc::new(Cube::new(
-        Vec3::new(5.0, 5.0, 2.0),
-        Vec3::new(0.0, -3.0, 0.0),
-        Vec3::new(3.0, 0.0, 0.0),
-        Arc::new(Material::Lambertian(Lambertian::new(Color::new(0.4, 0.1, 0.1))))
+        Vec3::new(17.0, 5.0, 0.0),
+        Vec3::new(5.0, 0.0, 0.0),
+        Vec3::new(0.0, 5.0, 0.0),
+        Arc::new(Material::Metal(Metal::new(Color::new(0.5, 0.5, 0.5), 0.05)))
     )));
-
+    
     scene.build_tree();
 
     let config = CameraConfig {
