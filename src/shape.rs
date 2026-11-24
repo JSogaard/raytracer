@@ -14,7 +14,7 @@ pub struct Hit<'a> {
     pub distance: f64,
     pub normal: Vec3,
     pub hit_point: Vec3,
-    pub material: &'a Material,
+    pub material: &'a dyn Material,
     pub front_face: bool,
 }
 
@@ -27,11 +27,11 @@ pub struct Sphere {
     xs: Interval,
     ys: Interval,
     zs: Interval,
-    material: Arc<Material>,
+    material: Arc<dyn Material>,
 }
 
 impl Sphere {
-    pub fn new(center: Vec3, radius: f64, material: Arc<Material>) -> Self {
+    pub fn new(center: Vec3, radius: f64, material: Arc<dyn Material>) -> Self {
         let xs = Interval::new(center.x() - radius, center.x() + radius);
         let ys = Interval::new(center.y() - radius, center.y() + radius);
         let zs = Interval::new(center.z() - radius, center.z() + radius);
@@ -122,11 +122,11 @@ pub struct Quad {
     xs: Interval,
     ys: Interval,
     zs: Interval,
-    mat: Arc<Material>,
+    mat: Arc<dyn Material>,
 }
 
 impl Quad {
-    pub fn new(orig: Vec3, vert1: Vec3, vert2: Vec3, mat: Arc<Material>) -> Self {
+    pub fn new(orig: Vec3, vert1: Vec3, vert2: Vec3, mat: Arc<dyn Material>) -> Self {
         let n = vert1.cross(vert2);
         let normal = n.normalize();
         let d = normal.dot(orig);
@@ -185,7 +185,7 @@ impl Hittable for Quad {
                 distance,
                 normal,
                 hit_point,
-                material: &self.mat,
+                material: self.mat.as_ref(),
                 front_face,
             })
         } else {
@@ -217,9 +217,9 @@ pub struct Cube {
 }
 
 impl Cube {
-    pub fn new(orig: Vec3, u: Vec3, v: Vec3, mat: Arc<Material>) -> Self {
+    pub fn new(orig: Vec3, u: Vec3, v: Vec3, mat: Arc<dyn Material>) -> Self {
         let v = v - v.dot(u) / u.length_squared() * u;
-        let w = u.cross(v);
+        let w = u.cross(v).with_length(v.length());
 
         let quads = [
             Quad::new(orig, v, u, mat.clone()),

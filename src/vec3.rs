@@ -56,9 +56,20 @@ impl Vec3 {
             "Cannot normalize a zero or non-finite vector"
         );
 
-        let x = self.x() / length;
-        let y = self.y() / length;
-        let z = self.z() / length;
+        let [x, y, z] = self.c.map(|x| x / length);
+
+        Self::new(x, y, z)
+    }
+
+    pub fn with_length(&self, new_length: f64) -> Self {
+        let length = self.length();
+
+        assert!(
+            length != 0. && length.is_finite(),
+            "Cannot change length of a zero or non-finite vector"
+        );
+
+        let [x, y, z] = self.c.map(|x| x / length * new_length);
 
         Self::new(x, y, z)
     }

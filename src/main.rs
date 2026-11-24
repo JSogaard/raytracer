@@ -13,9 +13,9 @@ use std::sync::Arc;
 fn main() -> Result<()> {
     let mut scene = Scene::default();
 
-    let ground_mat = Arc::new(Material::Lambertian(Lambertian::new(Color::new(
+    let ground_mat = Arc::new(Lambertian::new(Color::new(
         0.25, 0.5, 0.25,
-    ))));
+    )));
 
     scene.add_shape(Arc::new(Quad::new(
         Vec3::new(-5000.0, -5000.0, 0.0),
@@ -32,14 +32,14 @@ fn main() -> Result<()> {
 
             let mat_num = fastrand::f64();
 
-            let mat: Arc<Material> = if mat_num < 0.35 {
+            let mat: Arc<dyn Material> = if mat_num < 0.35 {
                 let fuzz = fastrand::f64() * 0.1;
-                Arc::new(Material::Metal(Metal::new(Color::new(0.8, 0.8, 0.8), fuzz)))
+                Arc::new(Metal::new(Color::new(0.8, 0.8, 0.8), fuzz))
             } else if mat_num < 0.75 {
-                Arc::new(Material::Refractive(Refractive::new(1.5)))
+                Arc::new(Refractive::new(1.5))
             } else {
                 let color = Color::random();
-                Arc::new(Material::Lambertian(Lambertian::new(color)))
+                Arc::new(Lambertian::new(color))
             };
 
             scene.add_shape(Arc::new(Sphere::new(pos, radius, mat)));
@@ -49,9 +49,9 @@ fn main() -> Result<()> {
     // Cube
     scene.add_shape(Arc::new(Cube::new(
         Vec3::new(17.0, 5.0, 0.0),
-        Vec3::new(5.0, 0.0, 0.0),
-        Vec3::new(0.0, 5.0, 0.0),
-        Arc::new(Material::Metal(Metal::new(Color::new(0.5, 0.5, 0.5), 0.05)))
+        Vec3::new(2.0, 0.0, 0.0),
+        Vec3::new(0.0, 2.0, 0.0),
+        Arc::new(Metal::new(Color::new(0.5, 0.5, 0.5), 0.05))
     )));
     
     scene.build_tree();

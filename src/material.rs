@@ -7,21 +7,8 @@ use crate::{
     vec3::{Color, Vec3},
 };
 
-#[derive(Debug, Clone)]
-pub enum Material {
-    Lambertian(Lambertian),
-    Metal(Metal),
-    Refractive(Refractive),
-}
-
-impl Material {
-    pub fn scatter(&self, ray_in: &Ray, hit: &Hit) -> Option<Scatter> {
-        match self {
-            Self::Lambertian(mat) => mat.scatter(ray_in, hit),
-            Self::Metal(mat) => mat.scatter(ray_in, hit),
-            Self::Refractive(mat) => mat.scatter(ray_in, hit),
-        }
-    }
+pub trait Material: Debug + Send + Sync {
+    fn scatter(&self, ray_in: &Ray, hit: &Hit) -> Option<Scatter>;
 }
 
 #[derive(Clone, Debug)]
@@ -44,7 +31,7 @@ impl Lambertian {
     }
 }
 
-impl Lambertian {
+impl Material for Lambertian {
     fn scatter(&self, _ray_in: &Ray, hit: &Hit) -> Option<Scatter> {
         let mut direction = hit.normal + Vec3::random_unit_vec();
         if direction.near_zero() {
@@ -76,7 +63,7 @@ impl Metal {
     }
 }
 
-impl Metal {
+impl Material for Metal {
     fn scatter(&self, ray_in: &Ray, hit: &Hit) -> Option<Scatter> {
         let mut direction = ray_in.direction().reflect(hit.normal);
         direction += Vec3::random_unit_vec() * self.fuzz;
@@ -104,7 +91,7 @@ impl Refractive {
     }
 }
 
-impl Refractive {
+impl Material for Refractive {
     fn scatter(&self, ray_in: &Ray, hit: &Hit) -> Option<Scatter> {
         let refract_ratio = if hit.front_face {
             1.0 / self.refract_ratio
